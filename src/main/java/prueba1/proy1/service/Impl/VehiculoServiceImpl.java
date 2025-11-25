@@ -105,4 +105,5 @@ public class VehiculoServiceImpl implements VehiculoService {
             throw new ServiceException("Error al listar vehículos", e);
         }
     }
+
 }

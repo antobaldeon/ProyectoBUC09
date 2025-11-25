@@ -23,6 +23,8 @@ public class MantenimientoDto {
     private String detalle2;
     private Long vehiculo;
     private String placa;
+    private String marca;
+    private String modelo;
     private String estado;
     private Long tipo_mantenimiento;
 

@@ -6,15 +6,9 @@ import org.hibernate.service.spi.ServiceException;
 import org.springframework.stereotype.Service;
 import prueba1.proy1.controller.error.ResourceNotFoundException;
 import prueba1.proy1.dto.MantenimientoDto;
-import prueba1.proy1.entity.Mantenimiento;
-import prueba1.proy1.entity.Taller;
-import prueba1.proy1.entity.Tipo_mantenimiento;
-import prueba1.proy1.entity.Vehiculo;
+import prueba1.proy1.entity.*;
 import prueba1.proy1.mapper.MantenimientoMapper;
-import prueba1.proy1.repository.MantenimientoRepository;
-import prueba1.proy1.repository.TallerRepository;
-import prueba1.proy1.repository.Tipo_mantenimientoRepository;
-import prueba1.proy1.repository.VehiculoRepository;
+import prueba1.proy1.repository.*;
 import prueba1.proy1.service.Service.MantenimientoService;
 
 import java.util.List;
@@ -30,13 +24,17 @@ public class MantenimientoServiceImpl implements MantenimientoService {
     private final Tipo_mantenimientoRepository tipoMantenimientoRepository;
     private final TallerRepository tallerRepository;
     private final MantenimientoMapper mantenimientoMapper;
+    private final EstadoRepository  estadoRepository;
 
     @Override
     public MantenimientoDto create(MantenimientoDto mantenimientoDTO) throws ServiceException {
+
         try {
             Vehiculo vehiculo = vehiculoRepository.getById(mantenimientoDTO.getVehiculo());
             Tipo_mantenimiento tipo = tipoMantenimientoRepository.getById(mantenimientoDTO.getTipo_mantenimiento());
             Taller taller = tallerRepository.getById(mantenimientoDTO.getTaller());
+
+
 
             Mantenimiento mant = mantenimientoMapper.toEntity(mantenimientoDTO);
             mant.setVehiculo(vehiculo);
@@ -46,6 +44,7 @@ public class MantenimientoServiceImpl implements MantenimientoService {
             if (mant.getFecha_fin() != null) {
                 mant.setProximoMant(mant.getFecha_fin().toLocalDate().plusMonths(3));
             }
+
 
             Mantenimiento nuevo = mantenimientoRepository.save(mant);
 
@@ -75,15 +74,18 @@ public class MantenimientoServiceImpl implements MantenimientoService {
     @Override
     public MantenimientoDto update(Long id, MantenimientoDto mantenimientoDTO) throws ServiceException {
         try {
+
             Mantenimiento mant = mantenimientoRepository.findById(id)
                     .orElseThrow(() -> new ResourceNotFoundException("Mantenimiento con id " + id + " no encontrado"));
 
+            // ====== Actualizar campos del mantenimiento ======
             mant.setFechaInicio(mantenimientoDTO.getFechaInicio());
             mant.setFecha_fin(mantenimientoDTO.getFecha_fin());
             mant.setProximoMant(mantenimientoDTO.getProximoMant());
             mant.setDetalles(mantenimientoDTO.getDetalles());
             mant.setDetalle2(mantenimientoDTO.getDetalle2());
 
+            // Si se edita fecha_fin -> recalculo del próximo mantenimiento
             if (mantenimientoDTO.getFecha_fin() != null) {
                 mant.setFecha_fin(mantenimientoDTO.getFecha_fin());
                 mant.setProximoMant(mantenimientoDTO.getFecha_fin().toLocalDate().plusMonths(3));
@@ -101,7 +103,39 @@ public class MantenimientoServiceImpl implements MantenimientoService {
                 mant.setTaller(tallerRepository.getById(mantenimientoDTO.getTaller()));
             }
 
+            // ====== Guardar mantenimiento ======
             Mantenimiento actualizado = mantenimientoRepository.save(mant);
+
+            // ====== CAMBIO AUTOMÁTICO DE ESTADO DEL VEHÍCULO ======
+            // ====== CAMBIO AUTOMÁTICO DE ESTADO DEL VEHÍCULO ======
+            Vehiculo vehiculo = actualizado.getVehiculo();
+
+            if (vehiculo != null) {
+
+                // Si tiene FECHA FIN → Vehículo Disponible/Activo
+                if (actualizado.getFecha_fin() != null) {
+
+                    Estado estadoActivo = estadoRepository.findByEstado("Activo")
+                            .orElseThrow(() -> new RuntimeException("Estado 'Activo' no encontrado"));
+
+                    vehiculo.setEstado(estadoActivo);
+                }
+                // Si NO tiene fecha_fin PERO el tipo es Correctivo → En mantenimiento
+                else if (
+                        actualizado.getTipo_mantenimiento() != null &&
+                                actualizado.getTipo_mantenimiento().getId() == 2
+                ) {
+
+                    Estado estadoMantenimiento = estadoRepository.findByEstado("En mantenimiento")
+                            .orElseThrow(() -> new RuntimeException("Estado 'En mantenimiento' no encontrado"));
+
+                    vehiculo.setEstado(estadoMantenimiento);
+                }
+
+                vehiculoRepository.save(vehiculo);
+            }
+
+
             return mantenimientoMapper.toDTO(actualizado);
 
         } catch (ResourceNotFoundException e) {
@@ -134,4 +168,6 @@ public class MantenimientoServiceImpl implements MantenimientoService {
             throw new ServiceException("Error al listar mantenimientos", e);
         }
     }
+
+
 }

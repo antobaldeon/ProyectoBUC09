@@ -10,11 +10,11 @@ import prueba1.proy1.entity.Estado;
 @AllArgsConstructor
 public class VehiculoDto {
 
-    private Long id;
-    private String placa;
-    private String modelo;
-    private Integer anio;
-    private String volumen;
-    private Long estadoid;
-    private String estado;
+        private Long id;
+        private String placa;
+        private String modelo;
+        private Integer anio;
+        private String volumen;
+        private Long estadoid;
+        private String estado;
 }

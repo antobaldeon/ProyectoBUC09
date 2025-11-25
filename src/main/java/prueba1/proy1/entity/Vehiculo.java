@@ -24,6 +24,9 @@ public class Vehiculo {
     @Column(length=100)
     private String modelo;
 
+    @Column(length = 100)
+    private String marca;
+
     @Column()
     private Integer anio;
 

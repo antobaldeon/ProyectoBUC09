@@ -14,8 +14,7 @@ public interface VehiculoMapper extends BaseMapper<Vehiculo, VehiculoDto> {
     Vehiculo toEntity(VehiculoDto dto);
 
     // Entity → DTO
-    @Mapping(source = "estado.id", target = "estadoid")
-
+    @Mapping(source = "estado.id", target = "id")
     @Mapping(source = "estado.estado", target = "estado")
     VehiculoDto toDTO(Vehiculo entity);
 }

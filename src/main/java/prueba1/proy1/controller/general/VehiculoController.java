@@ -48,4 +48,5 @@ public class VehiculoController {
         vehiculoService.delete(id);
         return ResponseEntity.noContent().build();
     }
+
 }
