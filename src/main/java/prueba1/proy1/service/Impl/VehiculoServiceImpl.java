@@ -27,7 +27,7 @@ public class VehiculoServiceImpl implements VehiculoService {
     @Override
     public VehiculoDto create(VehiculoDto vehiculoDTO) throws ServiceException {
         try {
-            // Relación con Estado
+
             Estado estado = estadoRepository.getById(vehiculoDTO.getEstadoid());
 
             Vehiculo vehiculo = vehiculoMapper.toEntity(vehiculoDTO);

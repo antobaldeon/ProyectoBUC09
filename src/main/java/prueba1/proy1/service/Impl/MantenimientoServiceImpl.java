@@ -78,14 +78,13 @@ public class MantenimientoServiceImpl implements MantenimientoService {
             Mantenimiento mant = mantenimientoRepository.findById(id)
                     .orElseThrow(() -> new ResourceNotFoundException("Mantenimiento con id " + id + " no encontrado"));
 
-            // ====== Actualizar campos del mantenimiento ======
+
             mant.setFechaInicio(mantenimientoDTO.getFechaInicio());
             mant.setFecha_fin(mantenimientoDTO.getFecha_fin());
             mant.setProximoMant(mantenimientoDTO.getProximoMant());
             mant.setDetalles(mantenimientoDTO.getDetalles());
             mant.setDetalle2(mantenimientoDTO.getDetalle2());
 
-            // Si se edita fecha_fin -> recalculo del próximo mantenimiento
             if (mantenimientoDTO.getFecha_fin() != null) {
                 mant.setFecha_fin(mantenimientoDTO.getFecha_fin());
                 mant.setProximoMant(mantenimientoDTO.getFecha_fin().toLocalDate().plusMonths(3));
@@ -103,16 +102,12 @@ public class MantenimientoServiceImpl implements MantenimientoService {
                 mant.setTaller(tallerRepository.getById(mantenimientoDTO.getTaller()));
             }
 
-            // ====== Guardar mantenimiento ======
             Mantenimiento actualizado = mantenimientoRepository.save(mant);
 
-            // ====== CAMBIO AUTOMÁTICO DE ESTADO DEL VEHÍCULO ======
-            // ====== CAMBIO AUTOMÁTICO DE ESTADO DEL VEHÍCULO ======
             Vehiculo vehiculo = actualizado.getVehiculo();
 
             if (vehiculo != null) {
 
-                // Si tiene FECHA FIN → Vehículo Disponible/Activo
                 if (actualizado.getFecha_fin() != null) {
 
                     Estado estadoActivo = estadoRepository.findByEstado("Activo")
@@ -120,7 +115,6 @@ public class MantenimientoServiceImpl implements MantenimientoService {
 
                     vehiculo.setEstado(estadoActivo);
                 }
-                // Si NO tiene fecha_fin PERO el tipo es Correctivo → En mantenimiento
                 else if (
                         actualizado.getTipo_mantenimiento() != null &&
                                 actualizado.getTipo_mantenimiento().getId() == 2

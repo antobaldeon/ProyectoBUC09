@@ -62,39 +62,35 @@ public class Tipo_mantimientoServiceImpl implements Tipo_mantenimientoService {
     @Transactional
     public Tipo_mantenimientoDto update(Long id, Tipo_mantenimientoDto dto) throws ServiceException {
         try {
-            // 1. Buscar el tipo
+
             Tipo_mantenimiento entity = tipoMantenimientoRepository.findById(id)
                     .orElseThrow(() -> new ResourceNotFoundException(
                             "Tipo mantenimiento con id " + id + " no encontrado"));
 
-            // 2. Actualizar datos del tipo
+
             entity.setNombre(dto.getNombre());
             entity.setDescripcion(dto.getDescripcion());
             entity.setDuracion(dto.getDuracion());
             entity.setCosto(dto.getCosto());
 
-            // 3. Guardar cambios del tipo
+
             Tipo_mantenimiento actualizado = tipoMantenimientoRepository.save(entity);
 
-            // 4. Buscar todos los mantenimientos asociados a este tipo
             List<Mantenimiento> mantenimientos = mantenimientoRepository.findByTipoMantenimientoId(id);
 
-            // 5. Actualizar estado del VEHÍCULO vinculado a cada mantenimiento
+
             for (Mantenimiento m : mantenimientos) {
 
-                Vehiculo vehiculo = m.getVehiculo(); // obtener vehículo del mantenimiento
+                Vehiculo vehiculo = m.getVehiculo();
 
                 if (vehiculo != null) {
 
-                    // Buscar el estado "En mantenimiento"
                     Estado estadoMantenimiento =
                             estadoRepository.findByEstado("En mantenimiento")
                                     .orElseThrow(() -> new RuntimeException("Estado no encontrado"));
 
-                    // Asignar al vehículo
                     vehiculo.setEstado(estadoMantenimiento);
 
-                    // Guardar cambio
                     vehiculoRepository.save(vehiculo);
                 }
             }
